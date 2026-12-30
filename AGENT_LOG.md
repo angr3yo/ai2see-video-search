@@ -42,3 +42,26 @@ both sets.
 **Decision.** I accepted the slower verifier because the cheap rules failed, and limited its cost by
 stopping early, which cut checks from 12 to 2.4 per query with the same answers. I did not lower the
 cut-off to rescue Q07, because that would mean tuning on the test queries.
+
+## Stage 4
+
+**Instruction.** Answer all 24 public queries, handle before/after requests, and make one measured
+improvement to repeated search against a frozen Stage 3 baseline.
+
+**Check.** I ran every timing and experiment on my own laptop. A width test on 528 recorded moments showed
+that a 640 px picture cuts a check from 5.2 to 1.8 s, but loses Q05 and Q11. I checked the 10 before/after
+calibration queries. The agent replayed each rule on the recorded checks before the final run, and the final
+run gave the same 21 of 24. The agent drafted the event times for Q21 to Q24 from extracted frames, and I checked them against the clips.
+
+**Accepted.** A second crop, taken where the scene differs most from normal. It raised the best P(yes) for the
+fire hydrant (Q07) from 0.18 to 0.94 at 640 px.
+
+**Changed.** An earlier before/after rule could fall back to any sighting of the other event. On the calibration
+queries this returned V4 at 29.0 s for T08, an order that never happens. Now only sightings nearly as clear as
+the clearest one count, and T08 is rejected.
+
+**Rejected.** Checking the frames 1 s either side of every answer. On the recorded checks it moved 11 timestamps,
+fixed only Q22, by 0.011, and added two checks to every found query.
+
+**Corrected.** Before the final run the agent described the Stage 3 baseline as 17 of 20, with Q22 and Q23
+missed. Scored on all 24 queries it is 19, so the gain is two answers.

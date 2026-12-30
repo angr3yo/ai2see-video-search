@@ -17,3 +17,11 @@
 - `score` is now the verifier's P(yes). `--verifier none` restores the Stage 2 behaviour.
 - The index keeps sampled frames, so search still needs no videos. `--no-frames` turns this off.
 - Added a separate calibration set and tests for the rejection rule.
+
+## Stage 4
+- Before/after queries: find the other event first, then look only on the correct side of it.
+- The verifier sees a 640 px frame instead of 1280 px, plus a second crop where the scene has changed.
+- Ranking also rewards what is unusual at a spot, compared with the rest of that video.
+- `vsearch/searcher.py` holds the whole search, so `main.py` and the benchmark time the same code.
+- On a CPU, at most 4 moments are checked per event. `--max-checks` changes this.
+- Benchmark, width, calibration and rule experiments, and tests for event order.
