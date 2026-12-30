@@ -1,0 +1,10 @@
+{
+  "model": "ViT-B-32-quickgelu",
+  "weights": "openai",
+  "device": "mps",
+  "frames_processed": 480,
+  "indexing_s": 12.327,
+  "encode_s": 2.513,
+  "decode_and_resize_s": 9.814,
+  "index_bytes": 989554
+}
