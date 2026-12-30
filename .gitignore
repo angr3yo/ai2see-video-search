@@ -3,9 +3,11 @@
 *.mov
 *.avi
 *.mkv
+videos/
 data/
 index/
 __pycache__/
 .venv/
 .ipynb_checkpoints/
 .DS_Store
+__MACOSX/

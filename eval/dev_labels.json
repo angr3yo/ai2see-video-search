@@ -1,0 +1,10 @@
+{
+  "note": "Drafted by the coding agent from extracted frames, then checked by hand against V1 and V2. Used only by experiments/ to score settings. main.py never reads this file.",
+  "labels": {
+    "Q01": {"video_id": "V1", "intervals": [[0.0, 60.0]]},
+    "Q02": {"video_id": "V2", "intervals": [[13.0, 23.5]]},
+    "Q03": {"video_id": "V2", "intervals": [[28.0, 35.9], [37.3, 38.1]]},
+    "Q04": {"video_id": "V1", "intervals": [[0.0, 60.0]]},
+    "Q05": {"video_id": "V2", "intervals": [[39.2, 41.5], [46.3, 60.0]]}
+  }
+}

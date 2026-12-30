@@ -1,6 +1,4 @@
-torch
-open_clip_torch
-opencv-python
-numpy
-pandas
-faiss-cpu
+torch>=2.2
+open_clip_torch>=2.24
+opencv-python-headless>=4.8
+numpy>=1.26
