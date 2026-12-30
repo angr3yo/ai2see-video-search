@@ -9,7 +9,7 @@ echo "== 1/3 tests"
 python tests/check_pipeline.py
 python tests/test_small_objects.py
 echo "== 2/3 new code reproduces the frozen baseline"
-python main.py search --index index_stage1 --queries queries.json --whole-weight 1 --verifier none --top 3 \
+python main.py search --index index_stage1 --queries queries.json --whole-weight 1 --novelty 0 --no-order --verifier none --top 3 \
   --ranked $B/ranked.json --out $B/answers_new_code.json
 python - <<'EOF'
 import json

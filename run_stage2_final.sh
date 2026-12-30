@@ -11,7 +11,7 @@ python tests/check_pipeline.py
 python tests/test_small_objects.py
 echo "== 2/4 index and search"
 python main.py index --videos "$VIDEOS" --out index_stage2 --no-frames | tee "$F/index_stats.json"
-python main.py search --index index_stage2 --queries queries.json --verifier none --out "$F/answers.json" --stats "$F/search_stats.json" --top 3 --ranked "$F/ranked.json"
+python main.py search --index index_stage2 --queries queries.json --novelty 0 --no-order --verifier none --out "$F/answers.json" --stats "$F/search_stats.json" --top 3 --ranked "$F/ranked.json"
 cat "$F/search_stats.json"
 echo "== 3/4 pictures"
 python main.py sheet --videos "$VIDEOS" --queries queries.json --answers "$F/answers.json" --out "$F/contact_sheet.jpg"

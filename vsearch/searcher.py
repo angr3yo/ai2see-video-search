@@ -18,12 +18,15 @@ from .verify import CANDIDATES, DEFAULT_VERIFIER, MIN_GAP_S, Verifier, decide
 
 DEFAULT_WIDTH, DEFAULT_CROPS = 640, 2
 CPU_CHECKS = 4  # a check takes many seconds without a GPU, so look at fewer moments there
-ACCEPT = {(1280, 1): 0.8926, (640, 2): 0.89}  # lowest P(yes) for FOUND, by picture width and crops shown
+# Lowest P(yes) for FOUND, by picture width and crops shown. Each is the midpoint between the weakest
+# present and the strongest absent query in eval/calibration.json, measured with that view.
+ACCEPT = {(1280, 1): 0.8926, (1280, 2): 0.8342, (640, 2): 0.8584}
 
 ANCHOR_CHECKS, ANCHOR_GAP_S = 6, 1.5
-ANCHOR_ACCEPT = 0.5     # an earlier or later event only has to be more likely than not
-ANCHOR_SPREAD = 1.0     # keep sightings whose log-odds are within this much of the best one
-VIDEO_TIE = 0.01        # also try a second video if it ranks this close to the first
+ANCHOR_ACCEPT = 0.5     # the other event only has to be more likely than not
+ANCHOR_SURE = 0.97      # stop looking for it after a sighting this clear
+ANCHOR_SPREAD = 1.0     # other sightings count if their log-odds are within this much of the clearest
+VIDEO_TIE = 0.01        # also look in a second video if it ranks this close to the first
 
 
 def add_options(p):
@@ -79,6 +82,7 @@ class Searcher:
         self.max_checks = max(1, max_checks or (CPU_CHECKS if self.device == "cpu" else CANDIDATES))
         self.whole_weight, self.novelty, self.order = whole_weight, novelty, not no_order
         self.accept = accept if accept is not None else ACCEPT.get((frame_width, crops_shown), ACCEPT[(640, 2)])
+        self._asked = {}
         self.verifier = None
         if verifier.lower() != "none":
             if not self.meta.get("has_frames"):
@@ -105,8 +109,14 @@ class Searcher:
     def _ask(self, text, r):
         def ask(m):
             m["boxes"] = crops_for(self.ix, r, m["frame"], self.n_crops)
-            return self.verifier.probability(text, store.read_frame(self.index, m["frame"]), m["boxes"], self.width)
+            key = (text, m["frame"])
+            if key not in self._asked:  # remembered within one query only
+                self._asked[key] = self._check(text, m)
+            return self._asked[key]
         return ask
+
+    def _check(self, text, m):
+        return self.verifier.probability(text, store.read_frame(self.index, m["frame"]), m["boxes"], self.width)
 
     def _find(self, text, r, allowed=None):
         """Return (found, moments) for one event, best moment first."""
@@ -119,24 +129,20 @@ class Searcher:
 
     # -- before and after ----------------------------------------------------------------------
 
-    def _sightings(self, text, r, video, gone):
-        """Moments in one video where the other event can be seen, best first, and the number of checks."""
+    def _sightings(self, text, r, video, stop_when_sure):
+        """Moments in one video where the other event can be seen, clearest first."""
         inside = np.where(self.ix["video"] == video, r.scores, -np.inf)
         moments = top_moments(self.ix, inside, r.best, min(ANCHOR_CHECKS, self.max_checks), ANCHOR_GAP_S)
         if not self.verifier:
-            return moments[:1], 0
-        ask, seen, n = self._ask(text, r), [], 0
+            return moments[:1]
+        ask, seen = self._ask(text, r), []
         for m in moments:
-            n += 1
             m["p_yes"] = round(ask(m), 4)
             if m["p_yes"] >= ANCHOR_ACCEPT:
                 seen.append(m)
-                if gone:
+                if stop_when_sure and m["p_yes"] >= ANCHOR_SURE:
                     break
-        if seen:
-            best = max(_log_odds(m["p_yes"]) for m in seen)
-            seen = sorted((m for m in seen if _log_odds(m["p_yes"]) >= best - ANCHOR_SPREAD), key=lambda m: -m["p_yes"])
-        return seen, n
+        return sorted(seen, key=lambda m: -m["p_yes"])
 
     def _last_clear_view(self, r, video, frame):
         """Walk forward from a sighting until the thing no longer stands out from the rest of the video."""
@@ -148,55 +154,68 @@ class Searcher:
             i += 1
         return float(self.ix["time_s"][rows[i]])
 
+    def _limits(self, plan, anchors, videos, clearest):
+        """Where the target may be: (video, time the relation is measured from, sightings), best evidence first."""
+        out = []
+        for v in videos:
+            seen = [self._sightings(text, r, v, clearest) for text, r in zip(plan.anchors, anchors)]
+            if not all(seen):
+                continue  # the other event never happens in this video
+            if plan.gone:
+                limit = max(self._last_clear_view(r, v, x[0]["frame"]) for r, x in zip(anchors, seen))
+            elif clearest:
+                limit = seen[0][0]["time_s"]
+            else:
+                near = _log_odds(seen[0][0].get("p_yes", 1)) - ANCHOR_SPREAD
+                limit = (min if plan.relation == "after" else max)(
+                    m["time_s"] for m in seen[0] if _log_odds(m.get("p_yes", 1)) >= near)
+            out.append((np.mean([x[0].get("p_yes", 0) for x in seen]), v, limit, seen))
+        return [x[1:] for x in sorted(out, key=lambda x: -x[0])]
+
     def _find_ordered(self, plan):
+        """Find the other event first, then look for the target only on the correct side of it.
+
+        The clearest sighting of the other event decides where to look. It may happen more than once, so if
+        nothing is accepted there, sightings that are nearly as clear count too: "after" then means after the
+        earliest of them, and "before" means before the latest.
+        """
         target = self._rank(plan.target)
         anchors = [self._rank(a) for a in plan.anchors]
-        videos = range(len(self.ix["videos"]))
-        fit = np.array([np.mean([r.scores[self.ix["video"] == v].max() if (self.ix["video"] == v).any() else -np.inf
-                                 for r in (target, *anchors)]) for v in videos])
-        order = [int(v) for v in np.argsort(-fit) if fit[v] >= fit.max() - VIDEO_TIE][:2]
-        checks, best, events = 0, [], []
-        for v in order:
-            limits = []
-            for text, r in zip(plan.anchors, anchors):
-                seen, n = self._sightings(text, r, v, plan.gone)
-                checks += n
-                events.append({"event": text, "video_id": self.ix["videos"][v]["id"],
-                               "seen": [{k: m.get(k) for k in ("time_s", "p_yes")} for m in seen]})
-                if not seen:
-                    break
-                if plan.gone:
-                    limits.append(self._last_clear_view(r, v, seen[0]["frame"]))
-                else:
-                    times = [m["time_s"] for m in seen]
-                    limits.append(min(times) if plan.relation == "after" else max(times))
-            if len(limits) < len(anchors):
-                continue  # the other event never happens in this video
-            t = self.ix["time_s"]
-            limit = max(limits) if plan.relation == "after" else min(limits)
-            events.append({"event": plan.target, "must_be": plan.relation, "limit_s": round(limit, 3)})
-            in_order = t > limit if plan.relation == "after" else t < limit
-            found, moments = self._find(plan.target, target, (self.ix["video"] == v) & in_order)
-            checks += len(moments) if self.verifier else 0
-            if found:
-                return True, moments, checks, events
-            best = best or moments
-        return False, best, checks, events
+        video, time_s = self.ix["video"], self.ix["time_s"]
+        fit = {int(v): np.mean([r.scores[video == v].max() for r in (target, *anchors)]) for v in np.unique(video)}
+        videos = sorted((v for v in fit if fit[v] >= max(fit.values()) - VIDEO_TIE), key=lambda v: -fit[v])[:2]
+        events, tried, best = [], set(), []
+        for clearest in (True, False):
+            for v, limit, seen in self._limits(plan, anchors, videos, clearest):
+                if (v, limit) in tried:
+                    continue
+                tried.add((v, limit))
+                events.append({"events": plan.anchors, "video_id": self.ix["videos"][v]["id"],
+                               "look": plan.relation, "time_s": round(limit, 3),
+                               "seen": [{k: m.get(k) for k in ("time_s", "p_yes")} for x in seen for m in x]})
+                side = time_s > limit if plan.relation == "after" else time_s < limit
+                found, moments = self._find(plan.target, target, (video == v) & side)
+                if found:
+                    return True, moments, events
+                best = best or moments
+            if plan.gone:
+                break
+        return False, best, events
 
     # -- one query -----------------------------------------------------------------------------
 
     def answer(self, q):
         """Return (answer, info). info holds timings, the number of checks and the moments looked at."""
         t0 = _clock()
+        self._asked = {}
         plan, events = parse(q["text"]) if self.order else None, []
         if plan and plan.relation:
-            found, moments, checks, events = self._find_ordered(plan)
+            found, moments, events = self._find_ordered(plan)
             t1 = t0
         else:
             r = self._rank(q["text"])
             t1 = _clock()
             found, moments = self._find(q["text"], r)
-            checks = len(moments) if self.verifier else 0
         t2 = _clock()
         if found:
             top = moments[0]
@@ -204,5 +223,5 @@ class Searcher:
                  "score": top.get("p_yes", top["score"])}
         else:
             a = {"id": q["id"], "status": "NOT_FOUND"}
-        return a, {"total_s": t2 - t0, "search_s": t1 - t0, "verify_s": t2 - t1, "checks": checks,
+        return a, {"total_s": t2 - t0, "search_s": t1 - t0, "verify_s": t2 - t1, "checks": len(self._asked),
                    "moments": moments, "events": events}

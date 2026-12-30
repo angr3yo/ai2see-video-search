@@ -79,6 +79,8 @@ def check_end_to_end():
         "before": "Show a red block before a blue block appears.",
         "wrong_order": "Show a green block after a blue block appears.",
         "no_anchor": "Show a blue block after a yellow block appears.",
+        "repeats": "Show a blue block after a red block appears.",
+        "repeats_before": "Show a blue block before a red block appears.",
         "plain": "Show a blue block.",
     }
     with tempfile.TemporaryDirectory() as t:
@@ -105,10 +107,13 @@ def check_end_to_end():
         got = {a["id"]: a for a in json.loads((t / "a.json").read_text())}
     assert got["after"]["status"] == "FOUND" and 8 <= got["after"]["time_s"] < 10, got["after"]
     assert got["before"]["status"] == "FOUND" and 2 <= got["before"]["time_s"] < 4, got["before"]
+    for k in ("repeats", "repeats_before"):
+        assert got[k]["status"] == "FOUND" and 5 <= got[k]["time_s"] < 7, got[k]
     assert got["plain"]["status"] == "FOUND" and 5 <= got["plain"]["time_s"] < 7, got["plain"]
     assert got["wrong_order"] == {"id": "wrong_order", "status": "NOT_FOUND"}
     assert got["no_anchor"] == {"id": "no_anchor", "status": "NOT_FOUND"}
     print("ok  the same block is found at 8-10 s for 'after' and at 2-4 s for 'before'")
+    print("ok  an event that happens twice can be the 'before' or the 'after'")
     print("ok  NOT_FOUND when both events are there in the wrong order, or one of them never happens")
 
 
