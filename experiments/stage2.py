@@ -81,7 +81,7 @@ def main():
     ap.add_argument("--device", default="auto")
     a = ap.parse_args()
     labels = json.loads((ROOT / "eval/dev_labels.json").read_text())["labels"]
-    queries = [q for q in json.loads(Path(a.queries).read_text()) if q["id"] in labels]
+    queries = [q for q in json.loads(Path(a.queries).read_text()) if "video_id" in labels.get(q["id"], {})]
     ids = [q["id"] for q in queries]
     old = [i for i in ids if i <= "Q05"]
     rows, costs, reuse = [], [], None

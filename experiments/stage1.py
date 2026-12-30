@@ -89,7 +89,7 @@ def main():
     a = ap.parse_args()
 
     labels = json.loads(Path(a.labels).read_text())["labels"]
-    queries = [q for q in json.loads(Path(a.queries).read_text()) if q["id"] in labels]
+    queries = [q for q in json.loads(Path(a.queries).read_text()) if "video_id" in labels.get(q["id"], {})]
     if not queries:
         raise SystemExit("error: none of the queries have a label")
     videos = list_videos(a.videos)

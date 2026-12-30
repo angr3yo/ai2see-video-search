@@ -1,0 +1,29 @@
+{
+  "note": "Queries written for tuning the rejection rule on V1-V4. They are separate from the 20 assessment queries, which are used only for testing. main.py never reads this file.",
+  "queries": [
+    {"id": "C01", "present": true, "text": "Find a cash machine against the wall of the waiting room."},
+    {"id": "C02", "present": true, "text": "Show an orange boom lift parked behind the cars."},
+    {"id": "C03", "present": true, "text": "Find a man reading a newspaper while seated in the waiting room."},
+    {"id": "C04", "present": true, "text": "Show a basketball hoop hanging above the gym floor."},
+    {"id": "C05", "present": true, "text": "Find a grey trash can behind the snack table."},
+    {"id": "C06", "present": true, "text": "Show a seated person wearing a red knitted hat."},
+    {"id": "C07", "present": true, "text": "Find a red SUV parked beside the grass."},
+    {"id": "C08", "present": true, "text": "Show a brown patterned suitcase on the floor."},
+    {"id": "C09", "present": true, "text": "Find a black jacket hanging over a chair in the hallway."},
+    {"id": "C10", "present": true, "text": "Show rows of black chairs set out on the gym floor."},
+    {"id": "C11", "present": true, "text": "Find a person carrying a black backpack in the hallway."},
+    {"id": "C12", "present": true, "text": "Show a magazine lying on an empty black bench."},
+    {"id": "C13", "present": false, "text": "Find a cash machine standing in the parking lot."},
+    {"id": "C14", "present": false, "text": "Show a yellow forklift inside the gym."},
+    {"id": "C15", "present": false, "text": "Find a man reading a newspaper on the gym bleachers."},
+    {"id": "C16", "present": false, "text": "Show a football goal standing on the gym floor."},
+    {"id": "C17", "present": false, "text": "Find a dog lying beside the snack table."},
+    {"id": "C18", "present": false, "text": "Show a person in the waiting room wearing a green cowboy hat."},
+    {"id": "C19", "present": false, "text": "Find a police car driving through the parking lot."},
+    {"id": "C20", "present": false, "text": "Show a pink suitcase on the floor of the waiting room."},
+    {"id": "C21", "present": false, "text": "Find a person in a wheelchair beside the lockers."},
+    {"id": "C22", "present": false, "text": "Show blue balloons tied to the gym bleachers."},
+    {"id": "C23", "present": false, "text": "Find a black motorcycle parked on the grass."},
+    {"id": "C24", "present": false, "text": "Show a person holding an open umbrella in the hallway."}
+  ]
+}

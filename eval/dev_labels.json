@@ -1,5 +1,5 @@
 {
-  "note": "Event times drafted by the coding agent from extracted frames. All 13 events were then checked by hand against the clips, with start and end times settled from exact frames. Used only by experiments/ and tests/. main.py never reads this file.",
+  "note": "Event times drafted by the coding agent from extracted frames. Q01-Q13 were then checked by hand against the clips. \"absent\" means no evidence in V1-V4. Used only by experiments/ and tests/. main.py never reads this file.",
   "labels": {
     "Q01": {"video_id": "V1", "intervals": [[0.0, 60.0]]},
     "Q02": {"video_id": "V2", "intervals": [[13.0, 23.5]]},
@@ -13,6 +13,13 @@
     "Q10": {"video_id": "V3", "intervals": [[0.0, 12.4]]},
     "Q11": {"video_id": "V4", "intervals": [[26.3, 35.2]]},
     "Q12": {"video_id": "V3", "intervals": [[42.5, 51.3]]},
-    "Q13": {"video_id": "V4", "intervals": [[9.1, 10.4]]}
+    "Q13": {"video_id": "V4", "intervals": [[9.1, 10.4]]},
+    "Q14": {"absent": true},
+    "Q15": {"video_id": "V1", "intervals": [[0.0, 60.0]]},
+    "Q16": {"absent": true},
+    "Q17": {"video_id": "V1", "intervals": [[0.0, 60.0]]},
+    "Q18": {"absent": true},
+    "Q19": {"video_id": "V4", "intervals": [[50.8, 51.9]]},
+    "Q20": {"absent": true}
   }
 }
