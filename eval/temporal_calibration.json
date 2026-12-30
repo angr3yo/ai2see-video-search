@@ -1,0 +1,101 @@
+{
+  "note": "Extra before/after queries about V1-V4, written by the coding agent for tuning the ordering rule. Separate from the 24 assessment queries. main.py never reads this file.",
+  "queries": [
+    {
+      "id": "T01",
+      "text": "Show the cyclist after the white bus has left.",
+      "video_id": "V2",
+      "intervals": [
+        [
+          28.0,
+          35.9
+        ],
+        [
+          37.3,
+          38.1
+        ]
+      ]
+    },
+    {
+      "id": "T02",
+      "text": "Show the white bus in the foreground before the pedestrian in dark clothes appears.",
+      "video_id": "V2",
+      "intervals": [
+        [
+          13.0,
+          23.5
+        ]
+      ]
+    },
+    {
+      "id": "T03",
+      "text": "After getting up from the chair, show the person in the blue shirt standing behind the snack table.",
+      "video_id": "V4",
+      "intervals": [
+        [
+          10.6,
+          60.0
+        ]
+      ]
+    },
+    {
+      "id": "T04",
+      "text": "Show the person in the blue shirt sitting behind the snack table before the black backpack is put on the floor.",
+      "video_id": "V4",
+      "intervals": [
+        [
+          0.0,
+          9.3
+        ]
+      ]
+    },
+    {
+      "id": "T05",
+      "text": "Show the customer bending over a backpack after the person in the blue shirt has stood up.",
+      "video_id": "V4",
+      "intervals": [
+        [
+          26.3,
+          35.2
+        ]
+      ]
+    },
+    {
+      "id": "T06",
+      "text": "Show the drinks table with nobody beside it before someone in light blue arrives there.",
+      "video_id": "V3",
+      "intervals": [
+        [
+          0.0,
+          41.0
+        ]
+      ]
+    },
+    {
+      "id": "T07",
+      "text": "Before walking behind the chairs, show the person in the red top on the open gym floor.",
+      "video_id": "V3",
+      "intervals": [
+        [
+          0.0,
+          12.4
+        ]
+      ]
+    },
+    {
+      "id": "T08",
+      "text": "Show the customer bending over a backpack before the person in the blue shirt gets up from the chair.",
+      "absent": true
+    },
+    {
+      "id": "T09",
+      "text": "Show someone in light blue reaching over the drinks table before the person in the red top walks behind the chairs.",
+      "absent": true
+    },
+    {
+      "id": "T10",
+      "text": "Show the person in the blue shirt sitting behind the snack table after the customer has picked up the black backpack.",
+      "absent": true
+    }
+  ]
+}
