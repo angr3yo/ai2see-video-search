@@ -69,7 +69,8 @@ def main():
         print("ok  query cleaning only removes the leading command")
 
         idx, qs, out = tmp / "idx", tmp / "q.json", tmp / "out" / "a.json"
-        run("index", "--videos", vids, "--out", idx, "--weights", "random", "--device", "cpu")
+        run("index", "--videos", vids, "--out", idx, "--model", "ViT-B-32-quickgelu",
+            "--weights", "random", "--device", "cpu")
         shutil.rmtree(vids)
         queries = [{"id": "z9", "text": "Find a dog."}, {"id": "a1", "text": "unicode: café"},
                    {"id": 7, "text": ""}]

@@ -1,0 +1,7 @@
+{
+  "device": "mps",
+  "queries": 13,
+  "startup_s": 24.099,
+  "warm_query_ms_median": 22.19,
+  "warm_query_ms_max": 22.93
+}

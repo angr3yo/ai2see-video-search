@@ -13,3 +13,18 @@ and the first correct frame dropped from rank 64 to 123.
 **Decision.** I treated Q05 as two problems, a weak signal for a small person and no handling of
 event order, and recorded it as a known failure. Letterboxing did return a correct Q05 frame, but I
 kept squashing because letterboxing's margins on three queries were under 0.01.
+
+## Stage 2
+
+**Instruction.** Run the frozen baseline on all four videos, investigate one miss, and build a fix
+for small objects without breaking the earlier queries.
+
+**Check.** I had the agent write its predictions down and committed them before running anything.
+I then compared three models with and without crops, and separately checked whether the best crop
+really contained the object. Prediction 2 was wrong: crops alone did not fix Q11. For Q07 the
+answer was right, but the best crop did not contain the hydrant. The agent's suggested time for Q12
+was also corrected after I reviewed the clip.
+
+**Decision.** I used SigLIP2 with medium and small crops. It raised the score from 7 to 11 of 13
+and fixed Q06, but takes about 16 times longer to index. I report Q05 as correct but not solved,
+because the system still cannot reason about order.

@@ -1,12 +1,12 @@
-"""CLIP encoders (OpenCLIP) and the preprocessing for frames and queries."""
+"""Image and text encoders (OpenCLIP) and the preprocessing for frames and queries."""
 import re
 
 import cv2
 import numpy as np
 import torch
 
-DEFAULT_MODEL = "ViT-B-32-quickgelu"
-DEFAULT_WEIGHTS = "openai"
+DEFAULT_MODEL = "ViT-B-16-SigLIP2"
+DEFAULT_WEIGHTS = "webli"
 FITS = ("squash", "letterbox", "centercrop")
 
 TEMPLATES = (

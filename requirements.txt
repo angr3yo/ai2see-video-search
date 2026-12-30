@@ -1,4 +1,6 @@
 torch>=2.2
 open_clip_torch>=2.24
+transformers>=4.48
+sentencepiece
 opencv-python-headless>=4.8
 numpy>=1.26

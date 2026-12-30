@@ -1,7 +1,7 @@
 # AI2See Video Search
 
 Find a moment in a set of silent videos by describing it in plain English. Each video is
-indexed once with CLIP, and queries then run against the saved index.
+indexed once, and queries then run against the saved index.
 
 ## Setup
 
@@ -11,7 +11,7 @@ Python 3.10 or newer.
     source .venv/bin/activate
     pip install -r requirements.txt
 
-The first run downloads the CLIP weights (about 600 MB) from Hugging Face. Exact versions
+The first run downloads the SigLIP2 weights (about 1.5 GB) from Hugging Face. Exact versions
 used for the submitted results are in `requirements-lock.txt`.
 
 ## Run
@@ -23,46 +23,49 @@ used for the submitted results are in `requirements-lock.txt`.
 `search` only needs the index, not the videos. CUDA, Apple MPS or CPU is picked automatically;
 use `--device` to force one.
 
-`bash run_stage1.sh path/to/videos` reproduces every Stage 1 result, including the experiments.
-
 ## How it works
 
-1. **Sample** two frames per second. The timestamp is the frame's own presentation time in the
-   supplied MP4, not frame number divided by an assumed frame rate.
-2. **Embed** each whole frame with CLIP ViT-B/32 and normalize it to length 1.
-3. **Save** vectors, video IDs and timestamps to `index/frames.npz`, and the model name and
-   settings to `index/meta.json`. `search` reads the model from there, so the two always match.
-4. **Search** by removing the leading command ("Find", "Show"), averaging four prompt templates
-   and taking the frame with the highest cosine similarity across all videos.
+1. **Sample** two frames per second, keeping each frame's own timestamp from the supplied MP4.
+2. **Crop** each frame into overlapping squares at two sizes (2/3 and 4/9 of the short side), and
+   keep the whole frame too. Small objects fill more of a crop, so the model can see them.
+3. **Embed** with SigLIP2 ViT-B/16. A crop that has not changed since it was last encoded reuses
+   the earlier vector, because these cameras do not move.
+4. **Save** vectors, timestamps and settings. `search` reads the model name from the index, so the
+   two always match.
+5. **Search** by removing the leading command ("Find", "Show"), averaging four prompt templates and
+   returning the best frame across all videos.
 
 ### What the score means
 
-`score` is the cosine similarity between the query and the frame. It ranks frames within one
-query. It is not a probability, and scores from different queries are not directly comparable.
-Stage 1 always returns `FOUND`.
+`score = 0.5 x whole-frame similarity + 0.5 x best-crop similarity`, both cosine similarities. The
+whole frame carries the setting and the crop carries the detail. The score ranks frames within one
+query. It is not a probability, and it is not comparable between queries, models or stages. Every
+answer is currently `FOUND`.
 
-### Choices
+## Results by stage
 
-- **2 frames per second.** Samples are about 0.5 s apart, so an action lasting one second still
-  gets about two frames.
-- **Whole frame squashed to a square.** CLIP's default centre crop throws away about 44% of a
-  16:9 frame. Letterboxing keeps everything but makes objects smaller.
-- **NumPy instead of a vector database.** Exact search over a few hundred vectors is one matrix
-  multiplication, so an approximate index would add a dependency and save no meaningful time.
+| Stage | Setup | Correct on the 13 development queries |
+|---|---|---|
+| 1 | CLIP ViT-B/32, whole frame | 7 |
+| 2 | SigLIP2 ViT-B/16, whole frame and crops | 11 |
 
-`experiments/stage1.py` tests the sampling, framing, prompt and model choices against alternatives.
+See `NOTES.md` and `NOTES_STAGE2.md` for the reasoning, failures and costs.
 
-## Files
+## Reproduce
 
-| Path | Purpose |
+| Command | What it does |
 |---|---|
-| `main.py` | `index`, `search` and `sheet` commands |
-| `vsearch/` | Frame sampling, CLIP encoding, index storage, contact sheet |
-| `experiments/` | Setting comparisons. Reads the hand-checked event times in `eval/`, which `main.py` never uses |
-| `tests/check_pipeline.py` | End-to-end checks on synthetic videos, no download needed |
+| `bash run_stage1.sh videos` | Stage 1 settings with the current code. The submitted version is tag `stage1` |
+| `bash run_stage2_final.sh videos` | Final Stage 2 answers, pictures and scores |
+| `python experiments/stage2.py --videos videos` | Compares models and crop settings |
+| `python tests/check_pipeline.py` | End-to-end checks on synthetic videos |
+| `python tests/test_small_objects.py` | Regression test for a missed small object |
+
+`eval/dev_labels.json` holds event times used only by `experiments/` and `tests/`. `main.py` never
+reads it.
 
 ## Credits
 
 - Footage: MEVA dataset, CC BY 4.0. See `CREDIT.txt`. The MP4s are not in this repository.
-- Model: CLIP (Radford et al., 2021) with OpenAI weights, loaded through
+- Models: SigLIP2 (Google) and CLIP (Radford et al., 2021), loaded through
   [OpenCLIP](https://github.com/mlfoundations/open_clip).

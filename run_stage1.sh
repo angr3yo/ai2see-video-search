@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Runs everything for checkpoint 1. Usage: bash run_stage1.sh [videos_folder]
+# Stage 1 settings, using the current code. Usage: bash run_stage1.sh [videos_folder]
+# The exact submitted version is at the git tag stage1.
 set -euo pipefail
 cd "$(dirname "$0")"
 VIDEOS="${1:-videos}"
-mkdir -p results
-echo "== 1/5 checks";      python tests/check_pipeline.py
-echo "== 2/5 index";       python main.py index --videos "$VIDEOS" --out index | tee results/stage1_index_stats.json
-echo "== 3/5 search";      python main.py search --index index --queries queries.json --out answers.json --stats results/stage1_search_stats.json
-cat answers.json
-echo "== 4/5 sheet";       python main.py sheet --videos "$VIDEOS" --queries queries.json --answers answers.json --out contact_sheet.jpg
-echo "== 5/5 experiments"; python experiments/stage1.py --videos "$VIDEOS" --queries queries.json
+OUT=results/stage1_rerun
+mkdir -p "$OUT"
+python main.py index --videos "$VIDEOS" --out index_stage1_rerun --model ViT-B-32-quickgelu --weights openai --crops none --reuse 0
+python main.py search --index index_stage1_rerun --queries queries.json --whole-weight 1 --out "$OUT/answers.json"
+python main.py sheet --videos "$VIDEOS" --queries queries.json --answers "$OUT/answers.json" --out "$OUT/contact_sheet.jpg"

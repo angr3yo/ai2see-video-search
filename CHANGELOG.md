@@ -3,3 +3,11 @@
 ## Stage 1
 - Frame index with CLIP ViT-B/32, saved to disk and searched from a separate process.
 - Contact sheet, setting comparisons and synthetic end-to-end checks.
+
+## Stage 2
+- Index overlapping crops at two sizes as well as the whole frame. Skip crops that have not changed.
+- Score is now half whole-frame similarity, half best-crop similarity.
+- Default model changed from CLIP ViT-B/32 to SigLIP2 ViT-B/16.
+- Added `--crops`, `--reuse`, `--whole-weight`, `--ranked`, `--top` and the `compare` command.
+- Added a regression test for the backpack that was too small to see (Q06).
+- `run_stage1.sh` now passes the Stage 1 settings explicitly. The submitted version is tag `stage1`.

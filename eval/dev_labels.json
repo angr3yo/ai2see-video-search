@@ -1,5 +1,5 @@
 {
-  "note": "Event times drafted by the coding agent from extracted frames. Q01-Q05 were checked by hand. Q12 was corrected by hand to count only the hand at the dispensers. Used only by experiments/ and tests/. main.py never reads this file.",
+  "note": "Event times drafted by the coding agent from extracted frames. All 13 events were then checked by hand against the clips, with start and end times settled from exact frames. Used only by experiments/ and tests/. main.py never reads this file.",
   "labels": {
     "Q01": {"video_id": "V1", "intervals": [[0.0, 60.0]]},
     "Q02": {"video_id": "V2", "intervals": [[13.0, 23.5]]},
@@ -12,7 +12,7 @@
     "Q09": {"video_id": "V4", "intervals": [[0.0, 60.0]], "object_box": [993, 618, 1082, 680]},
     "Q10": {"video_id": "V3", "intervals": [[0.0, 12.4]]},
     "Q11": {"video_id": "V4", "intervals": [[26.3, 35.2]]},
-    "Q12": {"video_id": "V3", "intervals": [[47.5, 51.3]]},
+    "Q12": {"video_id": "V3", "intervals": [[42.5, 51.3]]},
     "Q13": {"video_id": "V4", "intervals": [[9.1, 10.4]]}
   }
 }
