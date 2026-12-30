@@ -13,7 +13,9 @@ from pathlib import Path
 import numpy as np
 
 from vsearch import index as store
+from vsearch.crops import DEFAULT_SIZES
 from vsearch.model import DEFAULT_MODEL, DEFAULT_WEIGHTS, FITS, Encoder
+from vsearch.search import DEFAULT_WHOLE_WEIGHT, score_frames, top_moments
 
 
 def read_queries(path):
@@ -33,35 +35,46 @@ def write_json(path, obj):
     Path(path).write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 
 
+def parse_sizes(text):
+    if text.lower() == "none":
+        return ()
+    try:
+        sizes = tuple(float(x) for x in text.split(","))
+    except ValueError:
+        sizes = (0,)
+    if not all(0 < s <= 1 for s in sizes):
+        raise argparse.ArgumentTypeError("use 'none' or fractions such as 0.67,0.44")
+    return sizes
+
+
 def cmd_index(a):
     if a.fps <= 0:
         raise SystemExit("error: --fps must be positive")
     enc = Encoder(a.model, a.weights, a.device)
-    meta = store.build(a.videos, a.out, enc, a.fps, a.fit, a.batch_size)
+    meta = store.build(a.videos, a.out, enc, a.fps, a.fit, a.crops, a.reuse, a.batch_size)
     print(json.dumps({"model": meta["model"], "weights": meta["weights"], **meta["stats"]}, indent=2))
 
 
 def cmd_search(a):
     queries = read_queries(a.queries)
     t0 = time.perf_counter()
-    meta, vecs, vid, times = store.load(a.index)
+    meta, ix = store.load(a.index)
     enc = Encoder(meta["model"], meta["weights"], a.device)
     load_s = time.perf_counter() - t0
     enc.text("warm up")
 
-    answers, ms = [], []
+    answers, ranked, ms = [], [], []
     for q in queries:
         t0 = time.perf_counter()
-        scores = vecs @ enc.text(q["text"])
-        best = int(np.argmax(scores))
+        scores, crop = score_frames(ix, enc.text(q["text"]), a.whole_weight)
+        top = top_moments(ix, scores, crop, k=max(1, a.top))
         ms.append((time.perf_counter() - t0) * 1000)
-        answers.append({
-            "id": q["id"], "status": "FOUND",
-            "video_id": meta["videos"][vid[best]]["id"],
-            "time_s": round(float(times[best]), 3),
-            "score": round(float(scores[best]), 4),
-        })
+        answers.append({"id": q["id"], "status": "FOUND",
+                        **{k: top[0][k] for k in ("video_id", "time_s", "score")}})
+        ranked.append({"id": q["id"], "moments": top})
     write_json(a.out, answers)
+    if a.ranked:
+        write_json(a.ranked, ranked)
     stats = {"device": enc.device, "queries": len(queries), "startup_s": round(load_s, 3),
              "warm_query_ms_median": round(float(np.median(ms)), 2) if ms else None,
              "warm_query_ms_max": round(max(ms), 2) if ms else None}
@@ -76,6 +89,13 @@ def cmd_sheet(a):
     print(f"wrote {a.out}")
 
 
+def cmd_compare(a):
+    from vsearch.sheet import make_comparison
+    make_comparison(a.videos, read_queries(a.queries), json.loads(Path(a.before).read_text()),
+                    json.loads(Path(a.after).read_text()), a.out)
+    print(f"wrote {a.out}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -85,6 +105,10 @@ def main():
     s.add_argument("--out", required=True)
     s.add_argument("--fps", type=float, default=2.0, help="frames sampled per second of video")
     s.add_argument("--fit", choices=FITS, default="squash")
+    s.add_argument("--crops", type=parse_sizes, default=DEFAULT_SIZES,
+                   help="crop sizes as fractions of the short side, or 'none' (default: 2/3,4/9)")
+    s.add_argument("--reuse", type=float, default=store.DEFAULT_REUSE,
+                   help="skip crops whose pixels changed less than this; 0 encodes everything")
     s.add_argument("--model", default=DEFAULT_MODEL)
     s.add_argument("--weights", default=DEFAULT_WEIGHTS)
     s.add_argument("--batch-size", type=int, default=32)
@@ -96,6 +120,10 @@ def main():
     s.add_argument("--queries", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--stats", help="also write timing to this JSON file")
+    s.add_argument("--ranked", help="also write the top moments and their crops to this JSON file")
+    s.add_argument("--top", type=int, default=1, help="how many moments --ranked keeps per query")
+    s.add_argument("--whole-weight", type=float, default=DEFAULT_WHOLE_WEIGHT,
+                   help="weight of the whole frame against its best crop (1 = whole frame only)")
     s.add_argument("--device", default="auto")
     s.set_defaults(fn=cmd_search)
 
@@ -105,6 +133,14 @@ def main():
     s.add_argument("--answers", required=True)
     s.add_argument("--out", default="contact_sheet.jpg")
     s.set_defaults(fn=cmd_sheet)
+
+    s = sub.add_parser("compare", help="draw two --ranked files side by side")
+    s.add_argument("--videos", required=True)
+    s.add_argument("--queries", required=True)
+    s.add_argument("--before", required=True)
+    s.add_argument("--after", required=True)
+    s.add_argument("--out", default="comparison.jpg")
+    s.set_defaults(fn=cmd_compare)
 
     a = p.parse_args()
     a.fn(a)

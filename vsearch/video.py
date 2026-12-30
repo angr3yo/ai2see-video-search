@@ -58,18 +58,20 @@ def sample_frames(path, fps):
                 k = int((t + 1e-6) / step) + 1
 
 
-def frame_at(path, time_s):
-    """Return the frame closest to time_s, using the same clock as the index."""
-    best, best_dt = None, float("inf")
+def frames_at(path, wanted):
+    """Return {time_s: frame} for index timestamps, in one pass over the file."""
+    todo, out, last = sorted(set(wanted)), {}, None
     for t, retrieve in iter_frames(path):
-        dt = abs(t - time_s)
-        if dt < best_dt:
-            best_dt = dt
-            ok, frame = retrieve()
-            if ok:
-                best = frame
-        elif t > time_s:
+        if not todo:
             break
-    if best is None:
-        raise IOError(f"no frame near {time_s}s in {path}")
-    return best
+        if t + 1e-3 >= todo[0]:
+            ok, last = retrieve()
+            while todo and t + 1e-3 >= todo[0]:
+                out[todo.pop(0)] = last
+    if todo:
+        raise IOError(f"no frame at {todo[0]}s in {path}")
+    return out
+
+
+def frame_at(path, time_s):
+    return frames_at(path, [time_s])[time_s]

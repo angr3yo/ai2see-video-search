@@ -1,10 +1,18 @@
 {
-  "note": "Drafted by the coding agent from extracted frames, then checked by hand against V1 and V2. Used only by experiments/ to score settings. main.py never reads this file.",
+  "note": "Event times drafted by the coding agent from extracted frames. Q01-Q05 were checked by hand. Q12 was corrected by hand to count only the hand at the dispensers. Used only by experiments/ and tests/. main.py never reads this file.",
   "labels": {
     "Q01": {"video_id": "V1", "intervals": [[0.0, 60.0]]},
     "Q02": {"video_id": "V2", "intervals": [[13.0, 23.5]]},
     "Q03": {"video_id": "V2", "intervals": [[28.0, 35.9], [37.3, 38.1]]},
     "Q04": {"video_id": "V1", "intervals": [[0.0, 60.0]]},
-    "Q05": {"video_id": "V2", "intervals": [[39.2, 41.5], [46.3, 60.0]]}
+    "Q05": {"video_id": "V2", "intervals": [[39.2, 41.5], [46.3, 60.0]]},
+    "Q06": {"video_id": "V1", "intervals": [[0.0, 60.0]], "object_box": [1465, 295, 1535, 400]},
+    "Q07": {"video_id": "V2", "intervals": [[0.0, 60.0]], "object_box": [125, 493, 150, 543]},
+    "Q08": {"video_id": "V3", "intervals": [[0.0, 60.0]], "object_box": [448, 535, 525, 612]},
+    "Q09": {"video_id": "V4", "intervals": [[0.0, 60.0]], "object_box": [993, 618, 1082, 680]},
+    "Q10": {"video_id": "V3", "intervals": [[0.0, 12.4]]},
+    "Q11": {"video_id": "V4", "intervals": [[26.3, 35.2]]},
+    "Q12": {"video_id": "V3", "intervals": [[47.5, 51.3]]},
+    "Q13": {"video_id": "V4", "intervals": [[9.1, 10.4]]}
   }
 }
