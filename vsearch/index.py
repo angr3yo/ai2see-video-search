@@ -8,6 +8,7 @@ import sys
 import time
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from .crops import DEFAULT_SIZES, ChangeDetector, grid
@@ -15,11 +16,15 @@ from .model import fit_frame
 from .video import list_videos, sample_frames
 
 DEFAULT_REUSE = 12
+JPEG_QUALITY = 90
 
 
 def embed_videos(video_dir, encoder, fps=2.0, fit="squash", sizes=DEFAULT_SIZES,
-                 reuse=DEFAULT_REUSE, batch_size=32):
-    """Return an in-memory index: a dict of arrays, plus video info and timing."""
+                 reuse=DEFAULT_REUSE, batch_size=32, frame_dir=None):
+    """Return an in-memory index: a dict of arrays, plus video info and timing.
+
+    With frame_dir, the sampled frames are also kept as JPEGs so search can look at them again.
+    """
     encoder.images([np.zeros((encoder.size, encoder.size, 3), np.uint8)])  # warm up
     start = time.perf_counter()
     encode_s, vecs, rows, vid, times, videos, buf = 0.0, [], [], [], [], [], []
@@ -48,6 +53,9 @@ def embed_videos(video_dir, encoder, fps=2.0, fit="squash", sizes=DEFAULT_SIZES,
                         n_vec += 1
                         if len(buf) == batch_size:
                             flush()
+                if frame_dir is not None:
+                    cv2.imwrite(str(frame_dir / f"{len(rows):06d}.jpg"), frame,
+                                [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])
                 rows.append(list(last))
                 vid.append(len(videos))
                 times.append(t)
@@ -80,14 +88,21 @@ def embed_videos(video_dir, encoder, fps=2.0, fit="squash", sizes=DEFAULT_SIZES,
 
 
 def build(video_dir, out_dir, encoder, fps=2.0, fit="squash", sizes=DEFAULT_SIZES,
-          reuse=DEFAULT_REUSE, batch_size=32):
-    ix = embed_videos(video_dir, encoder, fps, fit, sizes, reuse, batch_size)
+          reuse=DEFAULT_REUSE, batch_size=32, keep_frames=True):
     out = Path(out_dir)
+    frames = out / "frames"
     out.mkdir(parents=True, exist_ok=True)
+    for old in frames.glob("*.jpg"):  # left over from an earlier index in the same folder
+        old.unlink()
+    if keep_frames:
+        frames.mkdir(exist_ok=True)
+    ix = embed_videos(video_dir, encoder, fps, fit, sizes, reuse, batch_size,
+                      frames if keep_frames else None)
     np.savez(out / "frames.npz", vectors=ix["vectors"].astype(np.float16),
              crop_id=ix["crop_id"], video=ix["video"], time_s=ix["time_s"])
     ix["stats"]["index_bytes"] = (out / "frames.npz").stat().st_size
-    meta = {"version": 2, "model": encoder.name, "weights": encoder.weights,
+    ix["stats"]["frame_bytes"] = sum(f.stat().st_size for f in frames.glob("*.jpg"))
+    meta = {"version": 3, "has_frames": keep_frames, "model": encoder.name, "weights": encoder.weights,
             "input_size": encoder.size, "fit": fit, "sample_fps": fps,
             "crop_sizes": [round(s, 4) for s in sizes], "reuse_threshold": reuse,
             "videos": ix["videos"], "stats": ix["stats"]}
@@ -108,3 +123,10 @@ def load(index_dir):
         ix["crop_id"] = np.arange(len(ix["vectors"]), dtype=np.int32)[:, None]
     ix["videos"] = meta["videos"]
     return meta, ix
+
+
+def read_frame(index_dir, row):
+    frame = cv2.imread(str(Path(index_dir) / "frames" / f"{row:06d}.jpg"))
+    if frame is None:
+        raise IOError(f"frame {row} is missing from the index")
+    return frame

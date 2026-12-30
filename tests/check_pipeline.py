@@ -75,7 +75,8 @@ def main():
         queries = [{"id": "z9", "text": "Find a dog."}, {"id": "a1", "text": "unicode: café"},
                    {"id": 7, "text": ""}]
         qs.write_text(json.dumps(queries), encoding="utf-8")
-        run("search", "--index", idx, "--queries", qs, "--out", out, "--device", "cpu")
+        run("search", "--index", idx, "--queries", qs, "--out", out, "--device", "cpu",
+            "--verifier", "none")
         ans = json.loads(out.read_text())
         assert [a["id"] for a in ans] == ["z9", "a1", 7]
         for a in ans:
@@ -84,7 +85,8 @@ def main():
         print("ok  a second process answers from the saved index after the videos are deleted")
         print("ok  one answer per query, same order, correct fields")
         qs.write_text("[]")
-        run("search", "--index", idx, "--queries", qs, "--out", out, "--device", "cpu")
+        run("search", "--index", idx, "--queries", qs, "--out", out, "--device", "cpu",
+            "--verifier", "none")
         assert json.loads(out.read_text()) == []
         print("ok  empty query list")
     finally:

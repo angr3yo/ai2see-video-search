@@ -28,3 +28,17 @@ was also corrected after I reviewed the clip.
 **Decision.** I used SigLIP2 with medium and small crops. It raised the score from 7 to 11 of 13
 and fixed Q06, but takes about 16 times longer to index. I report Q05 as correct but not solved,
 because the system still cannot reason about order.
+
+## Stage 3
+
+**Instruction.** Add a way to return `NOT_FOUND`, and tune it only on queries that are separate from
+the 20 assessment queries.
+
+**Check.** I tested six cut-offs on the existing similarity scores before adding anything. The best
+kept 9 of 16 real matches. I also checked all 24 calibration labels and the Q19 hand-over against the
+clips. With a vision-language model checking the candidates, present and absent queries separated on
+both sets.
+
+**Decision.** I accepted the slower verifier because the cheap rules failed, and limited its cost by
+stopping early, which cut checks from 12 to 2.4 per query with the same answers. I did not lower the
+cut-off to rescue Q07, because that would mean tuning on the test queries.

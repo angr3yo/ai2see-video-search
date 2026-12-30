@@ -11,3 +11,9 @@
 - Added `--crops`, `--reuse`, `--whole-weight`, `--ranked`, `--top` and the `compare` command.
 - Added a regression test for the backpack that was too small to see (Q06).
 - `run_stage1.sh` now passes the Stage 1 settings explicitly. The submitted version is tag `stage1`.
+
+## Stage 3
+- `search` can return `NOT_FOUND`. Qwen3-VL-2B checks the best moments before one is accepted.
+- `score` is now the verifier's P(yes). `--verifier none` restores the Stage 2 behaviour.
+- The index keeps sampled frames, so search still needs no videos. `--no-frames` turns this off.
+- Added a separate calibration set and tests for the rejection rule.

@@ -1,0 +1,11 @@
+{
+  "device": "mps",
+  "queries": 20,
+  "startup_s": 16.162,
+  "warm_query_ms_median": 22.61,
+  "warm_query_ms_max": 22.88,
+  "verifier": "Qwen/Qwen3-VL-2B-Instruct",
+  "check_ms_per_query_median": 4511.83,
+  "check_ms_per_query_max": 51603.31,
+  "checks_total": 48
+}

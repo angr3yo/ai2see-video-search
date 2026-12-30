@@ -11,7 +11,8 @@ Python 3.10 or newer.
     source .venv/bin/activate
     pip install -r requirements.txt
 
-The first run downloads the SigLIP2 weights (about 1.5 GB) from Hugging Face. Exact versions
+The first run downloads SigLIP2 (about 1.5 GB) and Qwen3-VL-2B (about 4.3 GB) from Hugging Face. The
+second model needs roughly 5 GB of free memory and is slow without a GPU. Exact versions
 used for the submitted results are in `requirements-lock.txt`.
 
 ## Run
@@ -33,39 +34,49 @@ use `--device` to force one.
 4. **Save** vectors, timestamps and settings. `search` reads the model name from the index, so the
    two always match.
 5. **Search** by removing the leading command ("Find", "Show"), averaging four prompt templates and
-   returning the best frame across all videos.
+   ranking frames across all videos.
+6. **Check** the best moments with Qwen3-VL-2B, which is asked whether the frame shows everything in
+   the description. The first moment above the cut-off is returned. If none is, the answer is
+   `NOT_FOUND`.
 
 ### What the score means
 
-`score = 0.5 x whole-frame similarity + 0.5 x best-crop similarity`, both cosine similarities. The
-whole frame carries the setting and the crop carries the detail. The score ranks frames within one
-query. It is not a probability, and it is not comparable between queries, models or stages. Every
-answer is currently `FOUND`.
+For a `FOUND` answer, `score` is the verifier's P(yes) against P(no), from 0 to 1. Anything below
+0.8926 is rejected. It is a confidence for ranking and rejection, not a measured accuracy.
+
+With `--verifier none`, `score` is instead half whole-frame and half best-crop cosine similarity, and
+every answer is `FOUND`.
 
 ## Results by stage
 
-| Stage | Setup | Correct on the 13 development queries |
+| Stage | Setup | Correct |
 |---|---|---|
-| 1 | CLIP ViT-B/32, whole frame | 7 |
-| 2 | SigLIP2 ViT-B/16, whole frame and crops | 11 |
+| 1 | CLIP ViT-B/32, whole frame | 7 of 13 |
+| 2 | SigLIP2 ViT-B/16, whole frame and crops | 11 of 13, then 13 of 20 |
+| 3 | Stage 2 plus a vision-language check | 17 of 20 |
 
-See `NOTES.md` and `NOTES_STAGE2.md` for the reasoning, failures and costs.
+See `NOTES.md`, `NOTES_STAGE2.md` and `NOTES_STAGE3.md` for the reasoning, failures and costs.
 
 ## Reproduce
 
 | Command | What it does |
 |---|---|
 | `bash run_stage1.sh videos` | Stage 1 settings with the current code. The submitted version is tag `stage1` |
-| `bash run_stage2_final.sh videos` | Final Stage 2 answers, pictures and scores |
+| `bash run_stage2_final.sh videos` | Stage 2 settings with the current code. The submitted version is tag `stage2` |
+| `bash run_stage3_final.sh videos` | Final Stage 3 answers, pictures and scores |
 | `python experiments/stage2.py --videos videos` | Compares models and crop settings |
+| `python experiments/stage3.py` | Tests cut-offs on the similarity scores |
+| `python experiments/stage3_verify.py` | Records the verifier's answers for calibration and assessment queries |
 | `python tests/check_pipeline.py` | End-to-end checks on synthetic videos |
 | `python tests/test_small_objects.py` | Regression test for a missed small object |
+| `python tests/test_rejection.py` | Accept, reject and output format |
 
-`eval/dev_labels.json` holds event times used only by `experiments/` and `tests/`. `main.py` never
-reads it.
+`eval/` holds event times and calibration queries used only by `experiments/` and `tests/`. `main.py`
+never reads it.
 
 ## Credits
 
 - Footage: MEVA dataset, CC BY 4.0. See `CREDIT.txt`. The MP4s are not in this repository.
 - Models: SigLIP2 (Google) and CLIP (Radford et al., 2021), loaded through
-  [OpenCLIP](https://github.com/mlfoundations/open_clip).
+  [OpenCLIP](https://github.com/mlfoundations/open_clip), and Qwen3-VL-2B-Instruct (Qwen team), loaded
+  through Hugging Face Transformers.

@@ -1,0 +1,13 @@
+{
+  "model": "ViT-B-16-SigLIP2",
+  "weights": "webli",
+  "device": "mps",
+  "frames_processed": 480,
+  "crops_total": 11880,
+  "crops_encoded": 7418,
+  "indexing_s": 202.817,
+  "encode_s": 171.319,
+  "other_s": 31.499,
+  "index_bytes": 11452648,
+  "frame_bytes": 214649387
+}

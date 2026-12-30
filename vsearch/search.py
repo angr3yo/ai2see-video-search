@@ -33,7 +33,7 @@ def top_moments(ix, scores, best_crop, k=1, min_gap_s=2.0):
     for i in picked:
         info = ix["videos"][ix["video"][i]]
         m = {"video_id": info["id"], "time_s": round(float(ix["time_s"][i]), 3),
-             "score": round(float(scores[i]), 4)}
+             "score": round(float(scores[i]), 4), "frame": int(i)}
         if best_crop[i] and "boxes" in info:
             m["box"] = list(info["boxes"][best_crop[i]])
         out.append(m)

@@ -8,6 +8,13 @@ from .model import clean_query, pick_device
 DEFAULT_VERIFIER = "Qwen/Qwen3-VL-2B-Instruct"
 FRAME_WIDTH, CROP_SIDE = 1280, 448
 
+CANDIDATES = 12       # moments taken from the similarity search
+MIN_GAP_S = 1.0       # at least this far apart
+ACCEPT = 0.8926       # midpoint between the weakest present (0.947) and the strongest absent (0.839)
+                      # calibration query, see eval/calibration.json
+GIVE_UP_AFTER = 3     # if none of the first three is even more likely yes than no, stop looking
+GIVE_UP_BELOW = 0.5
+
 PROMPT = (
     "The first image is a frame from a fixed camera. The second image is a zoomed-in part of the same frame.\n"
     'Description: "{}"\n'
@@ -53,3 +60,18 @@ class Verifier:
             raise RuntimeError("the verifier returned invalid numbers; try --device cpu")
         yes, no = torch.logsumexp(logits[self.yes], 0), torch.logsumexp(logits[self.no], 0)
         return float(torch.sigmoid(yes - no))
+
+
+def decide(ask, moments, accept=ACCEPT):
+    """Check moments best first. Return (found, checked), with checked sorted by P(yes).
+
+    ask(moment) returns P(yes). Stops at the first acceptable moment, or gives up early.
+    """
+    checked = []
+    for m in moments:
+        checked.append({**m, "p_yes": round(ask(m), 4)})
+        best = max(c["p_yes"] for c in checked)
+        if best >= accept or (len(checked) >= GIVE_UP_AFTER and best < GIVE_UP_BELOW):
+            break
+    checked.sort(key=lambda m: -m["p_yes"])
+    return bool(checked) and checked[0]["p_yes"] >= accept, checked
