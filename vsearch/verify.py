@@ -1,0 +1,55 @@
+"""Second look: a small vision-language model says whether a frame really shows the request."""
+import cv2
+import numpy as np
+import torch
+
+from .model import clean_query, pick_device
+
+DEFAULT_VERIFIER = "Qwen/Qwen3-VL-2B-Instruct"
+FRAME_WIDTH, CROP_SIDE = 1280, 448
+
+PROMPT = (
+    "The first image is a frame from a fixed camera. The second image is a zoomed-in part of the same frame.\n"
+    'Description: "{}"\n'
+    "Does this frame clearly show everything in the description, with the right objects, colours, "
+    "place and action? If any detail is missing or different, the answer is no. Answer yes or no."
+)
+CHAT = ("<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|><|vision_start|><|image_pad|>"
+        "<|vision_end|>{}<|im_end|>\n<|im_start|>assistant\n")
+
+
+def views(bgr, box=None):
+    """The whole frame, and the crop that matched best (or the centre if there is none)."""
+    h, w = bgr.shape[:2]
+    if box is None:
+        s = min(h, w)
+        box = ((w - s) // 2, (h - s) // 2, (w + s) // 2, (h + s) // 2)
+    x0, y0, x1, y1 = box
+    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+    scale = min(1.0, FRAME_WIDTH / max(h, w))
+    frame = cv2.resize(rgb, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA)
+    crop = cv2.resize(rgb[y0:y1, x0:x1], (CROP_SIDE, CROP_SIDE), interpolation=cv2.INTER_AREA)
+    return [frame, crop]
+
+
+class Verifier:
+    def __init__(self, name=DEFAULT_VERIFIER, device="auto", model=None, processor=None):
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+        self.name, self.device = name, pick_device(device)
+        dtype = torch.float32 if self.device == "cpu" else torch.bfloat16
+        self.processor = processor or AutoProcessor.from_pretrained(name)
+        self.model = (model or AutoModelForImageTextToText.from_pretrained(name, dtype=dtype)).to(self.device).eval()
+        tok = self.processor.tokenizer
+        first = lambda words: sorted({tok.encode(w, add_special_tokens=False)[0] for w in words})  # noqa: E731
+        self.yes, self.no = first(("yes", "Yes")), first(("no", "No"))
+
+    @torch.inference_mode()
+    def probability(self, query, bgr, box=None):
+        """P(yes) against P(no) for the first word of the answer."""
+        text = CHAT.format(PROMPT.format(clean_query(query)))
+        inputs = self.processor(text=[text], images=views(bgr, box), return_tensors="pt").to(self.device)
+        logits = self.model(**inputs, logits_to_keep=1).logits[0, -1].float()
+        if not torch.isfinite(logits).all():
+            raise RuntimeError("the verifier returned invalid numbers; try --device cpu")
+        yes, no = torch.logsumexp(logits[self.yes], 0), torch.logsumexp(logits[self.no], 0)
+        return float(torch.sigmoid(yes - no))

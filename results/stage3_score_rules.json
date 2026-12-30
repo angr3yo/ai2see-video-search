@@ -1,0 +1,400 @@
+{
+  "summary": {
+    "score": {
+      "auc_calibration": 0.6111111111111112,
+      "auc_test": 0.765625,
+      "cutoff": 0.15754195302724838,
+      "present_kept": 9,
+      "absent_rejected": 4
+    },
+    "best crop": {
+      "auc_calibration": 0.7569444444444444,
+      "auc_test": 0.859375,
+      "cutoff": 0.20878269523382187,
+      "present_kept": 4,
+      "absent_rejected": 4
+    },
+    "stands out (z)": {
+      "auc_calibration": 0.4583333333333333,
+      "auc_test": 0.375,
+      "cutoff": 1.7435535192489624,
+      "present_kept": 12,
+      "absent_rejected": 1
+    },
+    "lead over other videos": {
+      "auc_calibration": 0.4861111111111111,
+      "auc_test": 0.46875,
+      "cutoff": 0.08319737762212753,
+      "present_kept": 5,
+      "absent_rejected": 3
+    },
+    "weakest phrase": {
+      "auc_calibration": 0.6597222222222222,
+      "auc_test": 0.40625,
+      "cutoff": 1.9239397048950195,
+      "present_kept": 6,
+      "absent_rejected": 2
+    },
+    "average phrase": {
+      "auc_calibration": 0.7291666666666666,
+      "auc_test": 0.515625,
+      "cutoff": 2.376697639624278,
+      "present_kept": 10,
+      "absent_rejected": 2
+    }
+  },
+  "features": {
+    "C01": {
+      "score": 0.14265163242816925,
+      "best crop": 0.17508941888809204,
+      "stands out (z)": 1.4427632093429565,
+      "lead over other videos": 0.026364102959632874,
+      "weakest phrase": 1.8290095329284668,
+      "average phrase": 2.3871026039123535
+    },
+    "C02": {
+      "score": 0.18215329945087433,
+      "best crop": 0.213547945022583,
+      "stands out (z)": 1.960309624671936,
+      "lead over other videos": 0.15724323689937592,
+      "weakest phrase": 2.476834774017334,
+      "average phrase": 3.8730602264404297
+    },
+    "C03": {
+      "score": 0.1866324096918106,
+      "best crop": 0.22406034171581268,
+      "stands out (z)": 1.8181276321411133,
+      "lead over other videos": 0.06986308097839355,
+      "weakest phrase": 1.9660053253173828,
+      "average phrase": 2.3852349122365317
+    },
+    "C04": {
+      "score": 0.17125755548477173,
+      "best crop": 0.2115665078163147,
+      "stands out (z)": 1.7611113786697388,
+      "lead over other videos": 0.0849103033542633,
+      "weakest phrase": 2.0336577892303467,
+      "average phrase": 3.086023211479187
+    },
+    "C05": {
+      "score": 0.13109207153320312,
+      "best crop": 0.16553542017936707,
+      "stands out (z)": 1.857133150100708,
+      "lead over other videos": 0.03386152535676956,
+      "weakest phrase": 2.990696668624878,
+      "average phrase": 3.4735584259033203
+    },
+    "C06": {
+      "score": 0.10841973125934601,
+      "best crop": 0.16567017138004303,
+      "stands out (z)": 2.1222457885742188,
+      "lead over other videos": 0.03233069181442261,
+      "weakest phrase": 2.01053786277771,
+      "average phrase": 2.2245012521743774
+    },
+    "C07": {
+      "score": 0.15878215432167053,
+      "best crop": 0.21029269695281982,
+      "stands out (z)": 1.8396633863449097,
+      "lead over other videos": 0.16532865166664124,
+      "weakest phrase": 3.4170539379119873,
+      "average phrase": 4.234693884849548
+    },
+    "C08": {
+      "score": 0.10495729744434357,
+      "best crop": 0.18137289583683014,
+      "stands out (z)": 1.8498010635375977,
+      "lead over other videos": 0.02471587061882019,
+      "weakest phrase": 2.546844244003296,
+      "average phrase": 3.484493136405945
+    },
+    "C09": {
+      "score": 0.1575741469860077,
+      "best crop": 0.22329573333263397,
+      "stands out (z)": 1.2552475929260254,
+      "lead over other videos": 0.017303258180618286,
+      "weakest phrase": 2.01241135597229,
+      "average phrase": 2.550998051961263
+    },
+    "C10": {
+      "score": 0.166355699300766,
+      "best crop": 0.18456000089645386,
+      "stands out (z)": 1.384541630744934,
+      "lead over other videos": 0.02983197569847107,
+      "weakest phrase": 1.4962080717086792,
+      "average phrase": 1.724833647410075
+    },
+    "C11": {
+      "score": 0.16483019292354584,
+      "best crop": 0.2011478692293167,
+      "stands out (z)": 1.4381428956985474,
+      "lead over other videos": 0.020175710320472717,
+      "weakest phrase": 1.482578158378601,
+      "average phrase": 2.137796680132548
+    },
+    "C12": {
+      "score": 0.1523490697145462,
+      "best crop": 0.20098565518856049,
+      "stands out (z)": 1.7462819814682007,
+      "lead over other videos": 0.06025320291519165,
+      "weakest phrase": 2.782467842102051,
+      "average phrase": 2.829728364944458
+    },
+    "C13": {
+      "score": 0.12025677412748337,
+      "best crop": 0.1346207708120346,
+      "stands out (z)": 1.498801350593567,
+      "lead over other videos": 0.015019707381725311,
+      "weakest phrase": 0.5410154461860657,
+      "average phrase": 1.6269589960575104
+    },
+    "C14": {
+      "score": 0.11182614415884018,
+      "best crop": 0.13369250297546387,
+      "stands out (z)": 2.1089138984680176,
+      "lead over other videos": 0.029570631682872772,
+      "weakest phrase": 2.1072487831115723,
+      "average phrase": 2.123968482017517
+    },
+    "C15": {
+      "score": 0.18195492029190063,
+      "best crop": 0.2026633471250534,
+      "stands out (z)": 1.8066222667694092,
+      "lead over other videos": 0.04826286435127258,
+      "weakest phrase": 1.2273672819137573,
+      "average phrase": 1.82158762216568
+    },
+    "C16": {
+      "score": 0.15568992495536804,
+      "best crop": 0.1709979772567749,
+      "stands out (z)": 1.6786272525787354,
+      "lead over other videos": 0.0786939486861229,
+      "weakest phrase": 1.8818740844726562,
+      "average phrase": 2.368160367012024
+    },
+    "C17": {
+      "score": 0.0793246328830719,
+      "best crop": 0.12892812490463257,
+      "stands out (z)": 1.7408250570297241,
+      "lead over other videos": 0.019917964935302734,
+      "weakest phrase": 1.313631534576416,
+      "average phrase": 2.216148018836975
+    },
+    "C18": {
+      "score": 0.17032213509082794,
+      "best crop": 0.19501683115959167,
+      "stands out (z)": 1.7229814529418945,
+      "lead over other videos": 0.04695681482553482,
+      "weakest phrase": 1.8611890077590942,
+      "average phrase": 2.1168419122695923
+    },
+    "C19": {
+      "score": 0.14352932572364807,
+      "best crop": 0.1713288128376007,
+      "stands out (z)": 1.8653185367584229,
+      "lead over other videos": 0.08148445188999176,
+      "weakest phrase": 2.568662405014038,
+      "average phrase": 2.701204299926758
+    },
+    "C20": {
+      "score": 0.1514003425836563,
+      "best crop": 0.20013652741909027,
+      "stands out (z)": 1.842872977256775,
+      "lead over other videos": 0.05277961492538452,
+      "weakest phrase": 2.0937178134918213,
+      "average phrase": 2.840603748957316
+    },
+    "C21": {
+      "score": 0.16507193446159363,
+      "best crop": 0.2072726935148239,
+      "stands out (z)": 1.6374026536941528,
+      "lead over other videos": 0.030693501234054565,
+      "weakest phrase": 1.700398325920105,
+      "average phrase": 2.1625396807988486
+    },
+    "C22": {
+      "score": 0.15750975906848907,
+      "best crop": 0.17215262353420258,
+      "stands out (z)": 1.832099199295044,
+      "lead over other videos": 0.08068256080150604,
+      "weakest phrase": 2.127800226211548,
+      "average phrase": 2.3255025148391724
+    },
+    "C23": {
+      "score": 0.10281188040971756,
+      "best crop": 0.14005571603775024,
+      "stands out (z)": 2.2561142444610596,
+      "lead over other videos": 0.07747305929660797,
+      "weakest phrase": 2.732160806655884,
+      "average phrase": 3.8772019147872925
+    },
+    "C24": {
+      "score": 0.1612752079963684,
+      "best crop": 0.19805115461349487,
+      "stands out (z)": 1.6346678733825684,
+      "lead over other videos": 0.04586898535490036,
+      "weakest phrase": 1.6004921197891235,
+      "average phrase": 2.1750863790512085
+    },
+    "Q01": {
+      "score": 0.1852930337190628,
+      "best crop": 0.19291549921035767,
+      "stands out (z)": 1.5303112268447876,
+      "lead over other videos": 0.056671276688575745,
+      "weakest phrase": 1.1952545642852783,
+      "average phrase": 1.8854779402414958
+    },
+    "Q02": {
+      "score": 0.19426588714122772,
+      "best crop": 0.19507789611816406,
+      "stands out (z)": 3.255230188369751,
+      "lead over other videos": 0.13721860945224762,
+      "weakest phrase": 1.8610485792160034,
+      "average phrase": 3.1062631209691367
+    },
+    "Q03": {
+      "score": 0.17603760957717896,
+      "best crop": 0.18180260062217712,
+      "stands out (z)": 3.0017428398132324,
+      "lead over other videos": 0.12365896999835968,
+      "weakest phrase": 2.6436855792999268,
+      "average phrase": 3.8437525033950806
+    },
+    "Q04": {
+      "score": 0.16481178998947144,
+      "best crop": 0.20569998025894165,
+      "stands out (z)": 1.9197841882705688,
+      "lead over other videos": 0.07489418983459473,
+      "weakest phrase": 1.963755488395691,
+      "average phrase": 2.6513564189275107
+    },
+    "Q05": {
+      "score": 0.13924787938594818,
+      "best crop": 0.16917362809181213,
+      "stands out (z)": 2.936075448989868,
+      "lead over other videos": 0.023082949221134186,
+      "weakest phrase": 2.001469135284424,
+      "average phrase": 2.6137126286824546
+    },
+    "Q06": {
+      "score": 0.10270261019468307,
+      "best crop": 0.16208747029304504,
+      "stands out (z)": 1.748213529586792,
+      "lead over other videos": 0.03198310732841492,
+      "weakest phrase": 2.493868350982666,
+      "average phrase": 2.7076542377471924
+    },
+    "Q07": {
+      "score": 0.13299205899238586,
+      "best crop": 0.15680840611457825,
+      "stands out (z)": 1.8982280492782593,
+      "lead over other videos": 0.12899138033390045,
+      "weakest phrase": 1.3603769540786743,
+      "average phrase": 3.1451257169246674
+    },
+    "Q08": {
+      "score": 0.1680380403995514,
+      "best crop": 0.2276151478290558,
+      "stands out (z)": 1.7914851903915405,
+      "lead over other videos": 0.050458550453186035,
+      "weakest phrase": 2.523204803466797,
+      "average phrase": 2.8237126668294272
+    },
+    "Q09": {
+      "score": 0.1788175255060196,
+      "best crop": 0.20738889276981354,
+      "stands out (z)": 1.8289812803268433,
+      "lead over other videos": 0.08716942369937897,
+      "weakest phrase": 1.7993024587631226,
+      "average phrase": 2.6851375500361123
+    },
+    "Q10": {
+      "score": 0.20381468534469604,
+      "best crop": 0.20436450839042664,
+      "stands out (z)": 1.8812081813812256,
+      "lead over other videos": 0.1132061779499054,
+      "weakest phrase": 1.079214334487915,
+      "average phrase": 2.16062068939209
+    },
+    "Q11": {
+      "score": 0.12472739815711975,
+      "best crop": 0.17170967161655426,
+      "stands out (z)": 1.3871973752975464,
+      "lead over other videos": 0.003650374710559845,
+      "weakest phrase": 1.6140004396438599,
+      "average phrase": 2.240806976954142
+    },
+    "Q12": {
+      "score": 0.1854580044746399,
+      "best crop": 0.22939348220825195,
+      "stands out (z)": 1.8863317966461182,
+      "lead over other videos": 0.04366251826286316,
+      "weakest phrase": 1.0004749298095703,
+      "average phrase": 1.9832541227340699
+    },
+    "Q13": {
+      "score": 0.16286593675613403,
+      "best crop": 0.21298648416996002,
+      "stands out (z)": 1.8978153467178345,
+      "lead over other videos": 0.0487484484910965,
+      "weakest phrase": 1.4378604888916016,
+      "average phrase": 2.220259726047516
+    },
+    "Q14": {
+      "score": 0.1507565677165985,
+      "best crop": 0.1817079335451126,
+      "stands out (z)": 1.9312946796417236,
+      "lead over other videos": 0.07274487614631653,
+      "weakest phrase": 1.6423051357269287,
+      "average phrase": 2.212552785873413
+    },
+    "Q15": {
+      "score": 0.14921258389949799,
+      "best crop": 0.20429667830467224,
+      "stands out (z)": 2.0042436122894287,
+      "lead over other videos": 0.07504896819591522,
+      "weakest phrase": 2.160705327987671,
+      "average phrase": 3.0950846076011658
+    },
+    "Q16": {
+      "score": 0.1421198546886444,
+      "best crop": 0.14744505286216736,
+      "stands out (z)": 2.4043500423431396,
+      "lead over other videos": 0.11987847089767456,
+      "weakest phrase": 2.2841522693634033,
+      "average phrase": 2.7631901502609253
+    },
+    "Q17": {
+      "score": 0.15738870203495026,
+      "best crop": 0.21659833192825317,
+      "stands out (z)": 1.569868803024292,
+      "lead over other videos": 0.042966753244400024,
+      "weakest phrase": 1.8839049339294434,
+      "average phrase": 2.4983792304992676
+    },
+    "Q18": {
+      "score": 0.15296761691570282,
+      "best crop": 0.1767657995223999,
+      "stands out (z)": 1.6393632888793945,
+      "lead over other videos": 0.04178629815578461,
+      "weakest phrase": 1.482578158378601,
+      "average phrase": 2.284980813662211
+    },
+    "Q19": {
+      "score": 0.15460005402565002,
+      "best crop": 0.19329330325126648,
+      "stands out (z)": 1.701435923576355,
+      "lead over other videos": 0.02667228877544403,
+      "weakest phrase": 1.3522377014160156,
+      "average phrase": 1.9108569145202636
+    },
+    "Q20": {
+      "score": 0.11625133454799652,
+      "best crop": 0.1572512984275818,
+      "stands out (z)": 1.9529403448104858,
+      "lead over other videos": 0.0541376993060112,
+      "weakest phrase": 2.0351459980010986,
+      "average phrase": 2.7022413412729898
+    }
+  }
+}
