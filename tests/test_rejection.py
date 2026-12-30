@@ -17,6 +17,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import main as cli  # noqa: E402
+from vsearch import searcher  # noqa: E402
 from vsearch.verify import ACCEPT, decide, views  # noqa: E402
 
 
@@ -33,10 +34,12 @@ def run(probabilities):
 class StandIn:
     """Says yes only to frames that contain a red block, and only when asked about red."""
 
+    name = "stand-in"
+
     def __init__(self, *_):
         pass
 
-    def probability(self, query, frame, box=None):
+    def probability(self, query, frame, boxes=None, width=None):
         red = ((frame[..., 2].astype(int) - frame[..., 0]) > 100).any()
         return 0.99 if red and "red" in query else 0.02
 
@@ -52,9 +55,12 @@ def main():
     assert run([mid] * 12)[0] is False and run([mid] * 12)[2] == 12
     assert run([round(ACCEPT, 4)])[0] is True and run([ACCEPT - 0.001])[0] is False
     print("ok  plausible is not enough to be FOUND, and the cut-off itself counts as FOUND")
-    frame, crop = views(np.zeros((1080, 1920, 3), np.uint8), (0, 0, 480, 480))
+    big = np.zeros((1080, 1920, 3), np.uint8)
+    frame, crop = views(big, (0, 0, 480, 480))
     assert frame.shape == (720, 1280, 3) and crop.shape == (448, 448, 3)
-    print("ok  the verifier sees the whole frame and the crop")
+    frame, *crops = views(big, [(0, 0, 480, 480), (900, 0, 1380, 480)], 640)
+    assert frame.shape == (360, 640, 3) and [c.shape for c in crops] == [(448, 448, 3)] * 2
+    print("ok  the verifier sees the whole frame and its crops, at the width it is given")
 
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
@@ -68,7 +74,7 @@ def main():
         w.release()
         (t / "q.json").write_text(json.dumps([{"id": "a", "text": "Find a red block."},
                                               {"id": "b", "text": "Find a blue dog."}]))
-        cli.Verifier = StandIn
+        searcher.Verifier = StandIn
         for args in (["index", "--videos", t / "v", "--out", t / "ix", "--model", "ViT-B-32-quickgelu",
                       "--weights", "random", "--device", "cpu", "--crops", "none", "--reuse", "0"],
                      ["search", "--index", t / "ix", "--queries", t / "q.json", "--out", t / "a.json",

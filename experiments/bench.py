@@ -129,7 +129,8 @@ def main():
         for q in queries:
             ans, t = s.answer(q)
             answers.append(ans)
-            rows.append({"pass": p + 1, "id": q["id"], **{k: round(v, 4) for k, v in t.items()}})
+            rows.append({"pass": p + 1, "id": q["id"],
+                         **{k: round(v, 4) for k, v in t.items() if isinstance(v, (int, float))}})
             print(f"pass {p + 1} {q['id']} {ans['status']:<9} {t['total_s']:6.2f}s  {t['checks']} checks",
                   file=sys.stderr)
         first = first or answers

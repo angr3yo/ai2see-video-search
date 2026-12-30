@@ -5,10 +5,8 @@
     python main.py sheet  --videos videos --queries queries.json --answers answers.json
 """
 import argparse
-import gc
 import json
 import sys
-import time
 from pathlib import Path
 
 import numpy as np
@@ -16,8 +14,7 @@ import numpy as np
 from vsearch import index as store
 from vsearch.crops import DEFAULT_SIZES
 from vsearch.model import DEFAULT_MODEL, DEFAULT_WEIGHTS, FITS, Encoder
-from vsearch.search import DEFAULT_WHOLE_WEIGHT, score_frames, top_moments
-from vsearch.verify import ACCEPT, CANDIDATES, DEFAULT_VERIFIER, MIN_GAP_S, Verifier, decide
+from vsearch.searcher import Searcher, add_options, searcher_options
 
 
 def read_queries(path):
@@ -59,66 +56,24 @@ def cmd_index(a):
 
 def cmd_search(a):
     queries = read_queries(a.queries)
-    verify = a.verifier.lower() != "none"
-    t0 = time.perf_counter()
-    meta, ix = store.load(a.index)
-    if verify and not meta.get("has_frames"):
-        print("warning: this index has no stored frames, so answers are not checked", file=sys.stderr)
-        verify = False
-    enc = Encoder(meta["model"], meta["weights"], a.device)
-    load_s = time.perf_counter() - t0
-    device = enc.device
-    enc.text("warm up")
-
-    # Step 1: similarity search proposes moments.
-    ranked, find_ms, check_ms = [], [], []
+    s = Searcher(a.index, a.device, **searcher_options(a), top=a.top)
+    s.warm_up()
+    answers, details, times = [], [], []
     for q in queries:
-        t0 = time.perf_counter()
-        scores, crop = score_frames(ix, enc.text(q["text"]), a.whole_weight)
-        k, gap = (CANDIDATES, MIN_GAP_S) if verify else (max(1, a.top), 2.0)
-        ranked.append({"id": q["id"], "status": "FOUND", "moments": top_moments(ix, scores, crop, k, gap)})
-        find_ms.append((time.perf_counter() - t0) * 1000)
-
-    # Step 2: a vision-language model accepts or rejects them.
-    ver = None
-    if verify and queries:
-        del enc
-        gc.collect()
-        t0 = time.perf_counter()
-        try:
-            ver = Verifier(a.verifier, a.device)
-        except Exception as e:
-            print(f"WARNING: could not load the verifier ({type(e).__name__}: {e}).\n"
-                  "WARNING: answers are NOT checked, so nothing can be reported as NOT_FOUND.", file=sys.stderr)
-        load_s += time.perf_counter() - t0
-    if ver:
-        blank = store.read_frame(a.index, 0)
-        ver.probability("warm up", blank)
-        for q, r in zip(queries, ranked):
-            t0 = time.perf_counter()
-            found, r["moments"] = decide(
-                lambda m: ver.probability(q["text"], store.read_frame(a.index, m["frame"]), m.get("box")),
-                r["moments"], a.accept)
-            r["status"], r["checks"] = "FOUND" if found else "NOT_FOUND", len(r["moments"])
-            check_ms.append((time.perf_counter() - t0) * 1000)
-            print(f"{q['id']}: {r['status']} after {r['checks']} checks, best P(yes) "
-                  f"{r['moments'][0]['p_yes']:.3f}", file=sys.stderr)
-
-    answers = []
-    for r in ranked:
-        top = r["moments"][0]
-        answers.append({"id": r["id"], "status": "FOUND", "video_id": top["video_id"], "time_s": top["time_s"],
-                        "score": top.get("p_yes", top["score"])}
-                       if r["status"] == "FOUND" else {"id": r["id"], "status": "NOT_FOUND"})
+        ans, info = s.answer(q)
+        answers.append(ans)
+        times.append(info["total_s"])
+        details.append({"id": q["id"], "status": ans["status"], "checks": info["checks"],
+                        "seconds": round(info["total_s"], 3), "moments": info["moments"], "events": info["events"]})
+        print(f"{q['id']}: {ans['status']} after {info['checks']} checks, {info['total_s']:.1f} s", file=sys.stderr)
     write_json(a.out, answers)
     if a.ranked:
-        write_json(a.ranked, ranked)
-    med = lambda x: round(float(np.median(x)), 2) if x else None  # noqa: E731
-    stats = {"device": device, "queries": len(queries), "startup_s": round(load_s, 3),
-             "warm_query_ms_median": med(find_ms), "warm_query_ms_max": round(max(find_ms), 2) if find_ms else None,
-             "verifier": a.verifier if ver else None, "check_ms_per_query_median": med(check_ms),
-             "check_ms_per_query_max": round(max(check_ms), 2) if check_ms else None,
-             "checks_total": sum(r.get("checks", 0) for r in ranked)}
+        write_json(a.ranked, details)
+    stats = {"device": s.device, "queries": len(queries), "startup_s": round(s.load_s, 3),
+             "query_s_median": round(float(np.median(times)), 3) if times else None,
+             "query_s_max": round(max(times), 3) if times else None,
+             "verifier": s.verifier.name if s.verifier else None, "frame_width": s.width, "crops_shown": s.n_crops,
+             "accept": s.accept, "max_checks": s.max_checks, "checks_total": sum(d["checks"] for d in details)}
     if a.stats:
         write_json(a.stats, stats)
     print(json.dumps(stats), file=sys.stderr)
@@ -166,11 +121,7 @@ def main():
     s.add_argument("--ranked", help="also write the top moments and their crops to this JSON file")
     s.add_argument("--top", type=int, default=1,
                    help="how many moments --ranked keeps per query when the verifier is off")
-    s.add_argument("--verifier", default=DEFAULT_VERIFIER,
-                   help="vision-language model that accepts or rejects moments, or 'none'")
-    s.add_argument("--accept", type=float, default=ACCEPT, help="lowest P(yes) that counts as FOUND")
-    s.add_argument("--whole-weight", type=float, default=DEFAULT_WHOLE_WEIGHT,
-                   help="weight of the whole frame against its best crop (1 = whole frame only)")
+    add_options(s)
     s.add_argument("--device", default="auto")
     s.set_defaults(fn=cmd_search)
 
